@@ -1,0 +1,49 @@
+# Real output, captured on Windows 11 with cargo 1.97.1 and Python 3.13.6.
+# Folder: main/, a built project with serde, serde_json, regex and clap.
+# The branch 'other' has different source in greet/src/lib.rs.
+# Only the paths were shortened to <work>.
+
+## 1. A warm worktree: only the two workspace members are compiled
+
+$ python warm_worktree.py ../feature other
+../feature: ready, target/ copied in 0.2s.
+(exit 0)
+
+$ cargo run --manifest-path ../feature/Cargo.toml
+   Compiling greet v0.1.0 (<work>\feature\greet)
+   Compiling app v0.1.0 (<work>\feature\app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running `<work>\feature\target\debug\app.exe`
+hello from other
+
+## 2. main still runs its own code
+
+$ cargo run -q
+hello from main
+
+## 3. What it refuses
+
+$ python warm_worktree.py ../feature
+warm-worktree: <work>\feature already exists.
+(exit 1)
+
+$ export CARGO_TARGET_DIR=../shared
+$ python warm_worktree.py ../feature2 other
+warm-worktree: cargo is set to use <work>\shared, outside <work>\main. Every worktree would share it and could run another worktree's code. Remove that setting (CARGO_TARGET_DIR or build.target-dir) first.
+(exit 1)
+
+## 4. Why no shared target: python experiments/shared_target.py stale_binary false_green_test
+
+cargo 1.97.1 (c980f4866 2026-06-30)
+[1] Two worktrees, one shared target, run one after the other
+    cargo run in 'one': hello from one
+    cargo run in 'two': hello from one
+    cargo run in 'one': hello from one
+    now save greet/src/lib.rs in 'two' again, same content
+    cargo run in 'two': hello from two
+    cargo run in 'one': hello from two
+[2] A failing test in one worktree, a passing one in the other
+    own target, cargo test in 'good': ok (exit 0)
+    own target, cargo test in 'broken': FAILED (exit 101)
+    shared target, cargo test in 'good': ok (exit 0)
+    shared target, cargo test in 'broken': ok (exit 0)
