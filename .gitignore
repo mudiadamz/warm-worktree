@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+
+# throwaway projects made by the tests and the experiments
+.work/
