@@ -3,8 +3,3 @@ __pycache__/
 
 # throwaway projects made by the tests and the experiments
 .work/
-
-# the link to the Vercel project of the live demo
-.vercel
-
-.vercel

@@ -3,10 +3,10 @@
 **Mulai cabang kerja baru tanpa nunggu semuanya disiapkan dari nol.**
 
 <p align="center">
-  <a href="https://warm-worktree.vercel.app"><img src="docs/demo.gif" width="340" alt="Video balapan: cara biasa selesai dalam 12,54 detik, dengan warm-worktree 0,67 detik"></a>
+  <a href="https://warm-worktree.admuiux.com"><img src="docs/demo.gif" width="340" alt="Video balapan: cara biasa selesai dalam 12,54 detik, dengan warm-worktree 0,67 detik"></a>
 </p>
 
-<h3 align="center"><a href="https://warm-worktree.vercel.app">Lihat balapannya</a></h3>
+<h3 align="center"><a href="https://warm-worktree.admuiux.com">Lihat balapannya</a></h3>
 <p align="center">Putaran ulang dari pengukuran asli. Programnya sendiri jalan di komputermu.</p>
 
 ## Buat siapa?
@@ -54,4 +54,4 @@ Lisensi MIT.
 
 ## English summary
 
-A new `git worktree` of a Rust project starts with an empty `target/` and rebuilds every dependency. The usual fix, one shared `CARGO_TARGET_DIR`, silently ran the wrong worktree's code in our experiment (cargo 1.97.1, Windows), and even turned a failing test green. This script gives each worktree its own copy of `target/` instead: 0.67 s instead of 12.54 s from nothing to a finished build on the sample project. Tested on Windows only. [Watch the race](https://warm-worktree.vercel.app), replayed from the measured times.
+A new `git worktree` of a Rust project starts with an empty `target/` and rebuilds every dependency. The usual fix, one shared `CARGO_TARGET_DIR`, silently ran the wrong worktree's code in our experiment (cargo 1.97.1, Windows), and even turned a failing test green. This script gives each worktree its own copy of `target/` instead: 0.67 s instead of 12.54 s from nothing to a finished build on the sample project. Tested on Windows only. [Watch the race](https://warm-worktree.admuiux.com), replayed from the measured times.
