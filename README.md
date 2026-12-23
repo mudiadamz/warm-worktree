@@ -1,104 +1,57 @@
 # warm-worktree
 
-Bikin `git worktree` baru untuk project Rust yang `target/`-nya langsung hangat: dependency tidak di-build ulang, dan binary-nya pasti dari source worktree itu sendiri. Satu file Python, hanya library standar.
+**Mulai cabang kerja baru tanpa nunggu semuanya disiapkan dari nol.**
 
-> **English summary.** A new `git worktree` of a Rust project starts with an empty `target/` and rebuilds every dependency. The usual fix, one shared `CARGO_TARGET_DIR`, silently ran the wrong worktree's code in our experiment (cargo 1.97.1, Windows), and even turned a failing test green. This script gives each worktree its own copy of `target/` instead: 0.67 s instead of 12.54 s from nothing to a finished build on the sample project. Tested on Windows only.
+<p align="center">
+  <a href="https://warm-worktree.vercel.app"><img src="docs/demo.gif" width="340" alt="Video balapan: cara biasa selesai dalam 12,54 detik, dengan warm-worktree 0,67 detik"></a>
+</p>
 
-## Masalahnya
+<h3 align="center"><a href="https://warm-worktree.vercel.app">Lihat balapannya</a></h3>
+<p align="center">Putaran ulang dari pengukuran asli. Programnya sendiri jalan di komputermu.</p>
 
-Setiap worktree baru mulai dengan `target/` kosong, jadi semua dependency di-compile lagi. Saran yang umum: arahkan semua worktree ke satu `CARGO_TARGET_DIR`. Saran itu saya uji dulu, dan hasilnya bikin kaget.
+## Buat siapa?
 
-## Yang benar-benar terjadi kalau `target/` dipakai bersama
+Programmer Rust yang sering pindah-pindah cabang kerja dengan `git worktree`, dan tiap kali harus menunggu semuanya dibuat ulang.
 
-Dua worktree, isi `greet/src/lib.rs` berbeda, satu shared target. Tidak ada mtime yang diutak-atik:
+## Yang kamu dapat
 
-```text
-cargo run in 'one': hello from one
-cargo run in 'two': hello from one     <- kode worktree lain, exit 0, tanpa warning
-```
+- **Langsung kerja.** Di project contoh, dari 12,54 detik jadi 0,67 detik.
+- **Hasilnya benar.** Cara cepat yang umum disarankan ternyata bisa diam-diam menjalankan kode dari cabang lain. Di percobaan saya, tes yang harusnya gagal malah lulus. Di sini tiap cabang punya salinannya sendiri.
+- **Tidak menghapus apa pun.** Kalau ada yang tidak beres, programnya berhenti dan bilang kenapa.
+- **Satu file.** Tidak ada yang perlu dipasang selain Python.
 
-Yang lebih parah, `cargo test`:
+## Yang sering ditanya
 
-```text
-own target,    cargo test in 'broken': FAILED (exit 101)
-shared target, cargo test in 'broken': ok (exit 0)
-```
+**Projectku bakal secepat itu juga?** Angkanya dari satu laptop dan satu project contoh. Punyamu akan beda, dan [cara mengukurnya ada di sini](docs/guide.md#angka).
 
-Test yang harusnya gagal jadi hijau, karena yang dijalankan adalah test milik worktree sebelah.
+**Jalan di mana?** Baru diuji di Windows. Di sistem lain programnya menolak jalan.
 
-**Kenapa?** Kedua worktree memakai folder fingerprint yang sama untuk workspace member yang sama. Cargo lalu hanya membandingkan waktu file: source di worktree kedua lebih tua dari hasil build worktree pertama, jadi dianggap "fresh". Begitu file di `two` di-save ulang, `two` benar, tapi giliran `one` yang salah.
+**Ada harganya?** Gratis. Tiap cabang butuh ruang disk sebesar salinannya.
 
-**Dua build bersamaan** (shared target, masih kosong): build kedua menunggu dengan pesan `Blocking waiting for file lock on build directory`, lalu selesai tanpa compile apa pun dan mendapat program milik worktree pertama.
+## Ada kerjaan lain yang diulang terus?
 
-Supaya adil: untuk dua build dari nol yang jalan bersamaan, shared target memang lebih cepat (13,2 detik, dibanding 34,4 detik dengan target masing-masing; satu kali pengukuran), karena dependency cukup di-compile sekali. Sayangnya hasilnya salah.
+Menunggu dan mengulang bukan cuma masalah programmer. Rekap penjualan, salin pesanan, cek tagihan: saya bisa pasangkan yang jalan sendiri untuk usahamu.
 
-**Menyalin `target/` sendiri juga bisa kena.** Kalau source di worktree lebih tua dari build di main, atau waktu file hilang saat disalin, cargo menjalankan kode main. Jadi urutannya penting.
+Gratis sampai jalan: saya pasang dulu, kamu coba 3 hari dengan data sendiri. Cocok, baru bayar.
 
-## Cara kerjanya
+**[Lihat jasa otomatisasinya](https://admuiux.com/checkout/jasa-automation)**
 
-1. `git worktree add --no-checkout`: worktree dibuat, source belum ditulis.
-2. `target/` disalin dengan waktu file aslinya, sambil memegang file lock milik cargo supaya tidak ada build yang mengubahnya di tengah jalan.
-3. Source ditulis **paling akhir**. Semua source jadi lebih baru dari hasil build yang disalin, sehingga cargo pasti meng-compile ulang workspace member, sedangkan dependency tetap dipakai.
+---
 
 ## Cara pakai
 
 Butuh Python, git, dan cargo. Jalankan dari worktree yang `target/`-nya mau dipakai:
 
 ```sh
+git clone https://github.com/mudiadamz/warm-worktree.git
 python path/to/warm_worktree.py ../feature some-branch     # branch yang sudah ada
 python path/to/warm_worktree.py -b new-branch ../feature   # branch baru
 ```
 
-Contoh output asli ada di [docs/demo.txt](docs/demo.txt).
+[Panduan lengkapnya](docs/guide.md) menjelaskan kenapa `target/` bersama itu berbahaya, cara kerja script ini, angka pengukurannya, dan batasnya. Catatan pengerjaannya di [NOTES.md](NOTES.md).
 
-Kalau ada yang tidak beres, script berhenti dengan exit 1 dan menyebut alasannya:
+Lisensi MIT.
 
-| Keadaan | Yang terjadi |
-|---|---|
-| Belum ada `target/` | Worktree tetap dibuat, dan dibilang masih dingin |
-| Folder tujuan sudah ada | Ditolak, isinya tidak disentuh |
-| Bukan project Rust | Ditolak |
-| Build sedang jalan | Ditolak, coba lagi setelah selesai |
-| `CARGO_TARGET_DIR` mengarah ke luar repo | Ditolak, karena worktree akan berbagi target lagi |
-| Penyalinan gagal | Tidak ada `target/` maupun source di sana, jadi tidak bisa dikira worktree jadi. Perintah untuk membersihkannya ditampilkan |
+## English summary
 
-Script ini tidak pernah menghapus apa pun.
-
-## Angka
-
-Waktu dari belum ada worktree sampai `cargo build` selesai. Sample: workspace dua member dengan `serde`, `serde_json`, `regex`, `clap`; `target/` 182 MB, 363 file.
-
-| Cara | Median | Semua pengukuran (detik) | Binary benar? |
-|---|---|---|---|
-| Worktree biasa, `target/` kosong | 12,54 s | 12,60 / 12,54 / 9,61 | ya |
-| Shared `CARGO_TARGET_DIR` | 0,37 s | 0,45 / 0,38 / 0,36 / 0,37 / 0,36 | **tidak terjamin** |
-| `warm_worktree.py` | 0,67 s | 0,71 / 0,66 / 0,84 / 0,67 / 0,67 | ya |
-
-Mesin: Intel Core i7-11370H (4 core, 8 thread), RAM 24 GB, NTFS, Windows 11 Pro 10.0.26300, cargo 1.97.1, Python 3.13.6. Crate sudah di-download sebelum waktu dihitung. Project lain akan memberi angka lain.
-
-Ulangi sendiri (masing-masing sekitar satu menit):
-
-```sh
-python experiments/bench.py
-python experiments/shared_target.py
-```
-
-## Batasnya
-
-- **Hanya diuji di Windows** dengan Python 3.13. Di OS lain script menolak jalan.
-- Setiap worktree punya salinan `target/` sendiri, jadi makan disk sebesar itu juga.
-- Kalau `Cargo.lock` di branch tujuan berbeda, dependency yang berbeda tetap di-build.
-- Git hook `post-checkout` tidak dijalankan untuk worktree baru.
-- `build.build-dir` yang terpisah belum didukung (ditolak). Berbagi build-dir saja, dengan target masing-masing, juga memberi binary yang salah saat saya coba.
-
-## Test
-
-```sh
-python -m unittest
-```
-
-14 test dengan git dan cargo sungguhan di project kecil. Git harus sudah punya `user.name` dan `user.email`.
-
-## Lisensi
-
-MIT
+A new `git worktree` of a Rust project starts with an empty `target/` and rebuilds every dependency. The usual fix, one shared `CARGO_TARGET_DIR`, silently ran the wrong worktree's code in our experiment (cargo 1.97.1, Windows), and even turned a failing test green. This script gives each worktree its own copy of `target/` instead: 0.67 s instead of 12.54 s from nothing to a finished build on the sample project. Tested on Windows only. [Watch the race](https://warm-worktree.vercel.app), replayed from the measured times.

@@ -1,0 +1,16 @@
+{
+  "url": "https://warm-worktree.vercel.app/",
+  "back": "#ffd9c2",
+  "ink": "#4a1408",
+  "steps": [
+    {
+      "say": "Dua cara mulai kerja, dari waktu asli",
+      "secs": 1.2
+    },
+    {
+      "tap": "#go",
+      "film": 13.2,
+      "secs": 2.8
+    }
+  ]
+}

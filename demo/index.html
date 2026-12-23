@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nunggu 12 detik, atau langsung jalan?</title>
+  <meta name="description" content="Setiap mulai cabang kerja baru, komputer programmer mengulang pekerjaan yang sama. Lihat bedanya kalau tidak.">
+  <meta name="theme-color" content="#7a1f0c">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://warm-worktree.vercel.app/">
+  <meta property="og:image" content="https://warm-worktree.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://warm-worktree.vercel.app/">
+  <meta property="og:title" content="Nunggu 12 detik, atau langsung jalan?">
+  <meta property="og:description" content="Balapan dua cara mulai kerja, dengan waktu dari pengukuran asli.">
+  <style>
+    :root { --hot: #d8431c; --deep: #7a1f0c; --cold: #4c6a86; --paper: #fff9f4; --ink: #2b1510; --soft: #6e564d; --line: #efd9cb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .inner { max-width: 36rem; margin: 0 auto; padding: 1.25rem 1rem; }
+    header { background: var(--deep); color: #fff; }
+    h1 { margin: .4rem 0; font-size: clamp(2.1rem, 9.5vw, 3rem); line-height: 1.03; letter-spacing: -.03em; }
+    header p { margin: 0 0 1rem; color: #ffdccb; font-size: 1.05rem; }
+    .go { min-height: 3.25rem; padding: .6rem 1.6rem; font: inherit; font-size: 1.1rem; font-weight: 800; color: var(--deep); background: #ffd9a8; border: 0; border-radius: 12px; cursor: pointer; }
+    .go:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid #2f56d9; outline-offset: 3px; }
+    .lane { padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+    .lane h2 { margin: 0; font-size: 1.1rem; }
+    .lane .time { margin: 0; font-size: 2.6rem; line-height: 1.15; font-weight: 850; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--tone); }
+    .track { height: 14px; margin: .35rem 0 .45rem; background: #f5e4d9; border-radius: 99px; overflow: hidden; }
+    .bar { height: 100%; width: 100%; background: var(--tone); transform: scaleX(0); transform-origin: left; }
+    .lane p { margin: 0; }
+    .soft { color: var(--soft); }
+    .cold { --tone: var(--cold); } .warm { --tone: var(--hot); }
+    footer { margin-top: 1rem; background: #ffe9dc; }
+    footer a { color: var(--deep); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>Nunggu 12 detik, atau langsung jalan?</h1>
+      <p>Setiap mulai cabang kerja baru, komputer programmer mengulang pekerjaan yang sudah pernah selesai. Program ini membawa hasilnya ikut pindah.</p>
+      <button type="button" class="go" id="go">Mulai balapan</button>
+    </div>
+  </header>
+  <main class="inner">
+    <section class="lane cold" data-seconds="12.54">
+      <h2>Cara biasa</h2>
+      <p class="time">0,00 detik</p>
+      <div class="track"><div class="bar"></div></div>
+      <p class="soft say" role="status">Semua disiapkan dari nol.</p>
+    </section>
+    <section class="lane warm" data-seconds="0.67">
+      <h2>Dengan warm-worktree</h2>
+      <p class="time">0,00 detik</p>
+      <div class="track"><div class="bar"></div></div>
+      <p class="soft say" role="status">Hasil yang lama ikut dibawa.</p>
+    </section>
+    <p class="soft">Ini putaran ulang dari pengukuran asli di satu laptop, dengan satu project contoh. Project lain, angkanya lain. Programnya sendiri jalan di komputermu.</p>
+  </main>
+  <footer>
+    <div class="inner">
+      <p>Ada kerjaan yang diulang terus di usahamu? <a href="https://admuiux.com/checkout/jasa-automation">Lihat jasa otomatisasi Adam</a></p>
+      <p><a href="https://github.com/mudiadamz/warm-worktree">Ambil programnya di GitHub</a></p>
+    </div>
+  </footer>
+  <script>
+    const go = document.getElementById("go");
+    const lanes = [...document.querySelectorAll(".lane")].map((lane) => ({
+      seconds: Number(lane.dataset.seconds), time: lane.querySelector(".time"), bar: lane.querySelector(".bar"),
+      say: lane.querySelector(".say"), before: lane.querySelector(".say").textContent,
+    }));
+    const words = (seconds) => seconds.toFixed(2).replace(".", ",") + " detik";
+
+    go.addEventListener("click", () => {
+      const start = performance.now();
+      go.disabled = true;
+      for (const lane of lanes) { lane.done = false; lane.say.textContent = lane.before; }
+      requestAnimationFrame(function frame(now) {
+        const passed = Math.max(0, now - start) / 1000;
+        for (const lane of lanes) {
+          if (lane.done) continue;
+          const at = Math.min(passed, lane.seconds);
+          lane.time.textContent = words(at);
+          lane.bar.style.transform = `scaleX(${at / lane.seconds})`;
+          if (at === lane.seconds) { lane.done = true; lane.say.textContent = "Selesai, siap dipakai."; }
+        }
+        if (lanes.every((lane) => lane.done)) { go.disabled = false; go.textContent = "Ulangi balapan"; }
+        else requestAnimationFrame(frame);
+      });
+    });
+  </script>
+</body>
+</html>
