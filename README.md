@@ -28,13 +28,13 @@ Programmer Rust yang sering pindah-pindah cabang kerja dengan `git worktree`, da
 
 **Ada harganya?** Gratis. Tiap cabang butuh ruang disk sebesar salinannya.
 
-## Ada kerjaan lain yang diulang terus?
+## Cara project ini dipimpin
 
-Menunggu dan mengulang bukan cuma masalah programmer. Rekap penjualan, salin pesanan, cek tagihan: saya bisa pasangkan yang jalan sendiri untuk usahamu.
+- **Diuji dulu, baru dibuat.** Saran yang umum adalah memakai satu folder `target/` bersama. Di percobaan saya cara itu lebih cepat, 0,37 detik, tapi bisa menjalankan kode dari cabang lain. Saya pilih 0,67 detik yang hasilnya benar.
+- **Keputusan tersulit:** kode ditulis dulu, atau `target/` disalin dulu. Saya pilih kode ditulis paling akhir, karena hasilnya tetap benar walau waktu filenya hilang saat disalin.
+- **Yang sempat salah:** versi pertama ikut menyalin file kunci milik cargo, padahal semua 13 test lulus. Ketahuannya waktu saya sengaja merusak programnya, satu pengaman setiap kali.
 
-Gratis sampai jalan: saya pasang dulu, kamu coba 3 hari dengan data sendiri. Cocok, baru bayar.
-
-**[Lihat jasa otomatisasinya](https://admuiux.com/checkout/jasa-automation)**
+Catatan lengkapnya ada di [NOTES.md](NOTES.md).
 
 ---
 
@@ -55,3 +55,7 @@ Lisensi MIT.
 ## English summary
 
 A new `git worktree` of a Rust project starts with an empty `target/` and rebuilds every dependency. The usual fix, one shared `CARGO_TARGET_DIR`, silently ran the wrong worktree's code in our experiment (cargo 1.97.1, Windows), and even turned a failing test green. This script gives each worktree its own copy of `target/` instead: 0.67 s instead of 12.54 s from nothing to a finished build on the sample project. Tested on Windows only. [Watch the race](https://warm-worktree.admuiux.com), replayed from the measured times.
+
+## Pembuatnya
+
+Dibuat oleh [Adam Mudianto](https://mudiadamz.github.io/speaking/), developer lead. Membuat software sejak 2015. Ada yang mau ditanyakan? Sapa saja di [Threads @adm.uiux](https://www.threads.com/@adm.uiux).
